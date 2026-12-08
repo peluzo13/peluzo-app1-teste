@@ -196,6 +196,8 @@ textarea { min-height: 96px; resize: vertical; }
 .tcal .d.on { background: var(--train-soft); color: var(--train); font-weight: 700; }
 .tcal .d.today { outline: 2px solid var(--train); outline-offset: -2px; color: var(--fg); }
 .tcal .d.future { opacity: .45; }
+.tcal button.d { cursor: pointer; }
+.tcal .d.pick { outline: 2px solid var(--gold); outline-offset: -2px; color: var(--fg); }
 .tcal .d small { position: absolute; bottom: 2px; font-size: 8px; letter-spacing: .02em; }
 .reader .v.mk sup { color: var(--gold); }
 .navrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
@@ -631,35 +633,46 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
   const CARDIO = { bike: 'Bike', esteira: 'Caminhada na esteira', rua: 'Caminhada na rua' };
   const SPLIT = ['costas', 'peito', 'perna'];
   const todayWorkouts = () => { const k = dayKey(new Date()); return S.workouts.filter(w => w.day === k); };
+  // dia escolhido na aba Treino (hoje por padrão) e utilidades de data
+  let tDay = null;
+  const curTDay = () => { const t = dayKey(new Date()); return tDay && tDay <= t ? tDay : t; };
+  const dayISO = k => k === dayKey(new Date()) ? new Date().toISOString() : new Date(k + 'T12:00:00').toISOString();
+  const fmtDay = k => { const t = dayKey(new Date()), y = dayKey(new Date(Date.now() - DAY)); return k === t ? 'hoje' : k === y ? 'ontem' : new Date(k + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }); };
   function nextSplit() {
-    const last = S.workouts.filter(w => SPLIT.includes(w.type)).sort((a, b) => b.at.localeCompare(a.at))[0];
+    const last = S.workouts.filter(w => SPLIT.includes(w.type)).sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at))[0];
     return last ? SPLIT[(SPLIT.indexOf(last.type) + 1) % 3] : 'costas';
   }
   const wDetail = w => w.type === 'cardio' ? (CARDIO[w.sub] || 'Cardio') + (w.min ? ' · ' + w.min + ' min' : '') : w.type === 'muay' && w.min ? w.min + ' min' : '';
   function trainCard() {
-    const tw = todayWorkouts(), sug = nextSplit(), doneSplit = tw.some(w => SPLIT.includes(w.type));
+    const day = curTDay(), isToday = day === dayKey(new Date());
+    const tw = S.workouts.filter(w => w.day === day), sug = isToday ? nextSplit() : null, doneSplit = tw.some(w => SPLIT.includes(w.type));
     const streak = streakOf(new Set(S.workouts.map(w => w.day)));
     const btn = (t, extra = '') => {
       const w = tw.find(x => x.type === t);
-      const small = w ? (wDetail(w) || 'Feito hoje ✓') : (t === sug && !doneSplit ? 'Sugerido hoje' : t === 'cardio' ? 'Bike, esteira ou rua' : WTYPES[t].g);
+      const small = w ? (wDetail(w) || (isToday ? 'Feito hoje ✓' : 'Feito ✓')) : (t === sug && !doneSplit ? 'Sugerido hoje' : t === 'cardio' ? 'Bike, esteira ou rua' : WTYPES[t].g);
       return `<button class="train-btn ${extra} ${!w && t === sug && !doneSplit ? 'sug' : ''}" data-train="${t}" aria-pressed="${!!w}"><b>${WTYPES[t].n}</b><small>${esc(small)}</small></button>`;
     };
     return `<section class="card">
-      <div class="spread"><h3>Treino de hoje</h3>${streak ? `<span class="tag">Sequência: ${streak} ${streak === 1 ? 'dia' : 'dias'}</span>` : ''}</div>
+      <div class="spread"><h3>${isToday ? 'Treino de hoje' : 'Treino de ' + fmtDay(day)}</h3>${streak ? `<span class="tag">Sequência: ${streak} ${streak === 1 ? 'dia' : 'dias'}</span>` : ''}</div>
+      <div class="row" style="flex-wrap:nowrap">
+        <label for="tDate" class="muted" style="font-size:13px;flex:none">Dia do treino</label>
+        <input type="date" id="tDate" value="${day}" max="${dayKey(new Date())}" style="padding:8px 10px">
+        ${isToday ? '' : '<button class="chip" id="tToday" style="flex:none">Hoje</button>'}
+      </div>
       <div class="train-grid">${btn('costas')}${btn('peito')}${btn('perna')}${btn('cardio')}${btn('muay', 'wide')}</div>
-      <p class="muted" style="font-size:12px">Toque para marcar o que você treinou hoje. Toque de novo para desmarcar.</p>
+      <p class="muted" style="font-size:12px">Toque para marcar o que você treinou ${isToday ? 'hoje' : 'nesse dia'}. Toque de novo para desmarcar. Para um dia anterior, escolha a data ou toque no dia no calendário abaixo.</p>
     </section>`;
   }
   function cardioSheet() {
-    const cur = todayWorkouts().find(w => w.type === 'cardio');
+    const day = curTDay(), cur = S.workouts.find(w => w.day === day && w.type === 'cardio');
     let sub = cur ? cur.sub : 'bike';
     openSheet(`
-      <h2>Cardio de hoje</h2>
+      <h2>Cardio de ${fmtDay(day)}</h2>
       <div class="row" id="cSub">${Object.entries(CARDIO).map(([k, n]) => `<button class="chip" data-csub="${k}" aria-pressed="${k === sub}">${n}</button>`).join('')}</div>
       <label class="eyebrow" for="cMin">Minutos</label>
       <input type="number" id="cMin" inputmode="numeric" min="1" max="600" value="${cur && cur.min ? cur.min : 30}">
       <button class="btn primary block" id="cSave">${cur ? 'Atualizar cardio' : 'Marcar cardio'}</button>
-      ${cur ? '<button class="btn danger block" id="cDel">Remover cardio de hoje</button>' : ''}
+      ${cur ? '<button class="btn danger block" id="cDel">Remover este cardio</button>' : ''}
       <button class="btn ghost block" id="cCancel">Cancelar</button>`, ov => {
       ov.querySelectorAll('[data-csub]').forEach(b => b.onclick = () => {
         sub = b.dataset.csub; ov.querySelectorAll('[data-csub]').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -669,19 +682,19 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       $('#cSave').onclick = () => {
         const min = Math.max(0, Math.min(600, parseInt($('#cMin').value, 10) || 0));
         if (cur) { cur.sub = sub; cur.min = min; }
-        else S.workouts.push({ id: uid(), at: new Date().toISOString(), day: dayKey(new Date()), type: 'cardio', sub, min });
-        save(); closeSheet(); render(); toast('Cardio marcado: ' + CARDIO[sub] + (min ? ' · ' + min + ' min' : ''));
+        else S.workouts.push({ id: uid(), at: dayISO(day), day, type: 'cardio', sub, min });
+        save(); closeSheet(); render(); toast('Cardio marcado: ' + CARDIO[sub] + (min ? ' · ' + min + ' min' : '') + (day === dayKey(new Date()) ? '' : ' (' + fmtDay(day) + ')'));
       };
     });
   }
   function toggleTrain(t) {
     if (t === 'cardio') return cardioSheet();
-    const k = dayKey(new Date()), w = S.workouts.find(x => x.day === k && x.type === t);
+    const k = curTDay(), w = S.workouts.find(x => x.day === k && x.type === t);
     if (w) S.workouts = S.workouts.filter(x => x !== w);
     else {
-      S.workouts.push({ id: uid(), at: new Date().toISOString(), day: k, type: t });
+      S.workouts.push({ id: uid(), at: dayISO(k), day: k, type: t });
       const st = streakOf(new Set(S.workouts.map(x => x.day)));
-      toast(WTYPES[t].n + ' marcado' + (st > 1 ? ` · ${st} dias seguidos` : '') + '. Corpo é templo!');
+      toast(WTYPES[t].n + ' marcado' + (k === dayKey(new Date()) ? '' : ' (' + fmtDay(k) + ')') + (st > 1 ? ` · ${st} dias seguidos` : '') + '. Corpo é templo!');
     }
     save(); render();
   }
@@ -1050,7 +1063,11 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
         <button class="back" data-bnav="books">← Livros</button>
         <header class="top"><h1>${BOOKS[bv.b]}</h1></header>
         <p class="muted">${bibleStats().per[bv.b]} de ${n} capítulos lidos</p>
-        <div class="chs">${Array.from({ length: n }, (_, i) => i + 1).map(c => `<button data-bch="${c}" class="${bb.read[bv.b + ':' + c] ? 'read' : ''} ${last && last[0] === bv.b && last[1] === c ? 'last' : ''}">${c}</button>`).join('')}</div>`;
+        ${bv.multi ? '<div class="banner"><b>Toque nos capítulos que você leu</b><span class="muted" style="font-size:13px">Depois escolha a data. Para desmarcar um capítulo lido, toque nele.</span></div>' : ''}
+        <div class="chs">${Array.from({ length: n }, (_, i) => i + 1).map(c => `<button data-bch="${c}" class="${bb.read[bv.b + ':' + c] ? 'read' : ''} ${!bv.multi && last && last[0] === bv.b && last[1] === c ? 'last' : ''} ${bv.multi && chSel.has(c) ? 'last' : ''}">${c}</button>`).join('')}</div>
+        ${bv.multi
+          ? `<div class="row"><button class="btn primary" id="chSave" ${chSel.size ? '' : 'disabled style="opacity:.5"'}>Marcar ${chSel.size || ''} como lido${chSel.size === 1 ? '' : 's'}</button><button class="btn ghost" id="chCancel">Cancelar</button></div>`
+          : '<button class="btn ghost" id="chMulti">Marcar vários capítulos como lidos</button>'}`;
     }
     if (bv.mode === 'marks') return viewFavs();
     if (bv.mode === 'read') {
@@ -1070,7 +1087,8 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
         <p class="muted" style="font-size:13px">Toque nos versículos para selecionar e salvar nos favoritos ou compartilhar.</p>
         ${body}
         ${bv.ctx ? `<button class="btn primary block" id="planRead">Concluir leitura do plano</button><button class="btn ghost block" data-bnav="plan">Voltar ao plano</button>` : ''}
-        <button class="btn ${isRead || bv.ctx ? 'ghost' : 'primary'} block" id="bibRead" ${bv.ctx ? 'hidden' : ''}>${isRead ? 'Lido ✓ (toque para desmarcar)' : (hasNext ? 'Marcar como lido e ir ao próximo' : 'Marcar como lido')}</button>
+        <button class="btn ${isRead || bv.ctx ? 'ghost' : 'primary'} block" id="bibRead" ${bv.ctx ? 'hidden' : ''}>${isRead ? 'Lido ' + fmtDay(dayKey(bb.read[key])) + ' ✓ (toque para desmarcar)' : (hasNext ? 'Marcar como lido e ir ao próximo' : 'Marcar como lido')}</button>
+        ${bv.ctx ? '' : `<button class="btn ghost block" id="bibReadPast">${isRead ? 'Alterar a data da leitura' : 'Li em outro dia'}</button>`}
         <div class="row" style="justify-content:space-between">
           <button class="btn ghost" id="bibPrev" ${hasPrev ? '' : 'disabled style="opacity:.4"'}>← Anterior</button>
           <button class="btn ghost" id="bibNext" ${hasNext ? '' : 'disabled style="opacity:.4"'}>Próximo →</button>
@@ -1116,6 +1134,32 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     rsel = new Set(); bv = { mode: 'read', b, c, ctx: ctx || null }; B().last = [b, c]; save();
     if (tab !== 'biblia') { tab = 'biblia'; skipRoute = true; location.hash = '#biblia'; }
     render(); window.scrollTo(0, 0);
+  }
+
+  function readDateSheet(keys, onDone) {
+    const y = dayKey(new Date(Date.now() - DAY)), cur = keys.length === 1 && B().read[keys[0]] ? dayKey(B().read[keys[0]]) : y;
+    openSheet(`
+      <h2>Quando você leu?</h2>
+      <p class="muted" style="font-size:14px">${keys.length === 1 ? (() => { const [b, c] = keys[0].split(':').map(Number); return BOOKS[b] + ' ' + c; })() : keys.length + ' capítulos'}</p>
+      <div class="row">
+        <button class="chip" data-qd="${dayKey(new Date())}">Hoje</button>
+        <button class="chip" data-qd="${y}">Ontem</button>
+        <button class="chip" data-qd="${dayKey(new Date(Date.now() - 2 * DAY))}">Anteontem</button>
+      </div>
+      <label class="eyebrow" for="rdDate">Data da leitura</label>
+      <input type="date" id="rdDate" value="${cur}" max="${dayKey(new Date())}">
+      <button class="btn primary block" id="rdSave">Salvar</button>
+      <button class="btn ghost block" id="rdCancel">Cancelar</button>`, ov => {
+      ov.querySelectorAll('[data-qd]').forEach(b => b.onclick = () => { $('#rdDate').value = b.dataset.qd; });
+      $('#rdCancel').onclick = closeSheet;
+      $('#rdSave').onclick = () => {
+        const k = $('#rdDate').value;
+        if (!k || k > dayKey(new Date())) return toast('Escolha uma data que já passou');
+        keys.forEach(key => { B().read[key] = dayISO(k); });
+        save(); closeSheet(); render(); toast((keys.length === 1 ? 'Leitura marcada' : keys.length + ' capítulos marcados') + ' (' + fmtDay(k) + ')');
+        if (onDone) onDone();
+      };
+    });
   }
 
   // ---------- Planos de leitura ----------
@@ -1336,7 +1380,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
   }
 
   // ---------- Versículos favoritos ----------
-  let rsel = new Set();
+  let rsel = new Set(), chSel = new Set();
   function favs() {
     const bb = B();
     if (!bb.favs) { // migra os versículos marcados antes
@@ -1505,10 +1549,11 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     for (let d = 1; d <= daysIn; d++) {
       const k = dayKey(new Date(y, m, d)), ws = byDay[k] || [];
       const lab = ws.length ? ws.map(w => short[w.type]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 2).join('+') : '';
-      cells += `<span class="d ${ws.length ? 'on' : ''} ${k === todayK ? 'today' : ''} ${k > todayK ? 'future' : ''}" title="${esc(ws.map(w => WTYPES[w.type].n).join(', '))}">${d}${lab ? `<small>${lab}</small>` : ''}</span>`;
+      const fut = k > todayK, tag = fut ? 'span' : 'button';
+      cells += `<${tag} class="d ${ws.length ? 'on' : ''} ${k === todayK ? 'today' : ''} ${fut ? 'future' : ''} ${k === curTDay() && k !== todayK ? 'pick' : ''}" ${fut ? '' : `data-tday="${k}"`} title="${esc(ws.map(w => WTYPES[w.type].n).join(', '))}">${d}${lab ? `<small>${lab}</small>` : ''}</${tag}>`;
     }
     return `<div class="tcal">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<span class="dow">${x}</span>`).join('')}${cells}</div>
-      <p class="muted" style="font-size:12px">COS costas+bíceps · PEI peito+tríceps · PER perna · CAR cardio · MT Muay Thai</p>`;
+      <p class="muted" style="font-size:12px">Toque num dia para marcar ou ver o treino dele. COS costas+bíceps · PEI peito+tríceps · PER perna · CAR cardio · MT Muay Thai</p>`;
   }
   function viewTreino() {
     const now = new Date(), y = now.getFullYear(), m = now.getMonth(), daysIn = new Date(y, m + 1, 0).getDate();
@@ -1713,8 +1758,19 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       });
     }
     if (t.dataset.bnav) { rsel = new Set(); bv = { ...bv, mode: t.dataset.bnav }; render(); return window.scrollTo(0, 0); }
-    if (t.dataset.bk) { bv = { mode: 'chapters', b: +t.dataset.bk, c: 1 }; render(); return window.scrollTo(0, 0); }
-    if (t.dataset.bch) return openChapter(bv.b, +t.dataset.bch);
+    if (t.dataset.bk) { chSel = new Set(); bv = { mode: 'chapters', b: +t.dataset.bk, c: 1 }; render(); return window.scrollTo(0, 0); }
+    if (t.dataset.bch) {
+      if (!bv.multi) return openChapter(bv.b, +t.dataset.bch);
+      const c = +t.dataset.bch, key = bv.b + ':' + c;
+      if (B().read[key] && !chSel.has(c)) { delete B().read[key]; save(); return render(); }
+      chSel.has(c) ? chSel.delete(c) : chSel.add(c); return render();
+    }
+    if (id === 'chMulti') { chSel = new Set(); bv = { ...bv, multi: true }; return render(); }
+    if (id === 'chCancel') { chSel = new Set(); bv = { ...bv, multi: false }; return render(); }
+    if (id === 'chSave' && chSel.size) { const keys = [...chSel].map(c => bv.b + ':' + c); return readDateSheet(keys, () => { chSel = new Set(); bv = { ...bv, multi: false }; render(); }); }
+    if (id === 'bibReadPast') return readDateSheet([bv.b + ':' + bv.c]);
+    if (t.dataset.tday) { tDay = t.dataset.tday; render(); const c = document.querySelector('.train-grid'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (id === 'tToday') { tDay = null; return render(); }
     if (id === 'bibCont') { const l = B().last; return l ? openChapter(l[0], l[1]) : openChapter(42, 1); }
     if (id === 'bibPrev') return stepChapter(-1);
     if (id === 'bibNext') return stepChapter(1);
@@ -1838,6 +1894,9 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     const h = document.getElementById('selbarHost'); if (h) h.innerHTML = selBar();
   });
   function keepText(fn) { const v = $('#jText') ? $('#jText').value : ''; fn(); if ($('#jText')) $('#jText').value = v; }
+  document.addEventListener('change', e => {
+    if (e.target && e.target.id === 'tDate') { const v = e.target.value; tDay = v && v <= dayKey(new Date()) ? v : null; render(); }
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if ($('#sosHost').innerHTML) closeSOS(); else closeSheet(); }
     if (e.key === 'Enter' && e.target.id === 'rNew') $('#rAdd').click();
