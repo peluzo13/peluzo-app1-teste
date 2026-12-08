@@ -787,7 +787,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     const bib = bibleMonth(y, m, daysIn);
     const remaining = daysIn - now.getDate();
     return `
-      <header class="top"><h1>Desafio de ${monthName}</h1></header>
+      <header class="top"><h1>Desafio de ${monthName}</h1><button class="chip" id="shareMonth" style="flex:none">Compartilhar o mês</button></header>
       <p class="muted">Você aguenta o mês inteiro sem recair? Cada dia limpo vira um risco na parede.</p>
       <section class="wall" aria-label="${clean} dias limpos neste mês">
         <div class="tally">${groups.join('') || '<span style="color:#b9b6ab;font-size:14px">O primeiro risco aparece amanhã.</span>'}</div>
@@ -1469,7 +1469,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
   }
   async function shareCard(opts, filename, text) {
     toast('Gerando imagem…');
-    const blob = await makeCard(opts);
+    const blob = await (opts.maker ? opts.maker() : makeCard(opts));
     if (!blob) return toast('Não consegui gerar a imagem');
     const url = URL.createObjectURL(blob);
     const file = typeof File === 'function' ? new File([blob], filename, { type: 'image/png' }) : null;
@@ -1497,6 +1497,126 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     const dv = DEVOS[i], [b, c, v1, v2] = dv[1], t = verseText(b, c, v1, v2), ref = refTxt(dv[1]);
     return shareCard({ eyebrow: 'Devocional · ' + new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), title: dv[0], verse: t, ref, extra: { label: 'Para hoje', text: dv[4] } },
       'firme-devocional-' + (i + 1) + '.png', dv[0] + '\n“' + t + '” ' + ref + '\n\nPara hoje: ' + dv[4]);
+  }
+
+  // ---------- Compartilhar o mês ----------
+  const MSHARE = [['pureza', 'Dias limpos'], ['biblia', 'Leitura da Bíblia'], ['devo', 'Devocionais'], ['treino', 'Treino'], ['cal', 'Calendário do mês']];
+  let mSel = { pureza: false, biblia: true, devo: true, treino: true, cal: true };
+  try { const v = JSON.parse(localStorage.getItem('firme.mshare')); if (v) mSel = Object.assign(mSel, v); } catch (e) {}
+  function monthData() {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), daysIn = new Date(y, m + 1, 0).getDate();
+    const todayK = dayKey(now), startK = dayKey(S.firstStart), relDays = new Set(S.relapses.map(r => dayKey(r.at)));
+    const readByDay = {}; Object.values(B().read).forEach(iso => { const k = dayKey(iso); readByDay[k] = (readByDay[k] || 0) + 1; });
+    const dvDays = new Set(Object.keys(B().devoLog)), trDays = new Set(S.workouts.map(w => w.day));
+    const days = []; let clean = 0, fails = 0, chapters = 0, readDays = 0, devos = 0;
+    for (let d = 1; d <= daysIn; d++) {
+      const k = dayKey(new Date(y, m, d)), fut = k > todayK;
+      const st = fut ? 'future' : k < startK ? 'before' : relDays.has(k) ? 'fail' : k === todayK ? 'today' : 'clean';
+      if (st === 'clean') clean++; if (st === 'fail') fails++;
+      const rc = readByDay[k] || 0; chapters += rc; if (rc) readDays++; if (dvDays.has(k)) devos++;
+      days.push({ d, k, st, bib: rc > 0, dv: dvDays.has(k), tr: trDays.has(k) });
+    }
+    const ws = S.workouts.filter(w => w.day.startsWith(y + '-' + String(m + 1).padStart(2, '0')));
+    return {
+      y, m, daysIn, offset: new Date(y, m, 1).getDay(), days,
+      monthName: now.toLocaleString('pt-BR', { month: 'long' }),
+      clean, fails, cleanStreak: Math.floor((Date.now() - currentStart()) / DAY),
+      chapters, readDays, readStreak: streakOf(new Set(Object.values(B().read).map(dayKey))), pct: bibleStats().pct,
+      devos, devoStreak: streakOf(dvDays),
+      trDays: new Set(ws.map(w => w.day)).size, trStreak: streakOf(trDays),
+      strength: ws.filter(w => SPLIT.includes(w.type)).length, cardioMin: ws.filter(w => w.type === 'cardio').reduce((a, w) => a + (w.min || 0), 0), muay: ws.filter(w => w.type === 'muay').length,
+    };
+  }
+  async function makeMonthCard(md, sel) {
+    try { await Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('600 30px Inter')]); } catch (e) {}
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    if (!x.roundRect) x.roundRect = function (rx, ry, w, h) { this.rect(rx, ry, w, h); };
+    const C = { bg: '#0c0e13', card: '#161a22', card2: '#1d2230', fg: '#ecebe4', mu: '#8e95a6', gold: '#e4b35c', red: '#e2705f', blue: '#7fb2e5' };
+    x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+    const g = x.createRadialGradient(W / 2, 80, 40, W / 2, 80, 900); g.addColorStop(0, 'rgba(228,179,92,.18)'); g.addColorStop(1, 'rgba(228,179,92,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const pad = 72;
+    // header: logo + title
+    const s = 0.62, lx = pad, ly = 64; x.fillStyle = C.gold;
+    [[44, 16, 12, 62], [24, 30, 52, 11], [56, 51, 15, 10]].forEach(([a, b, c, d]) => { x.beginPath(); x.roundRect(lx + a * s, ly + b * s, c * s, d * s, 2 * s); x.fill(); });
+    x.fillStyle = C.fg; x.beginPath(); x.roundRect(lx + 22 * s, ly + 80 * s, 56 * s, 6 * s, 3 * s); x.fill();
+    x.font = '800 40px "Bricolage Grotesque", Arial, sans-serif'; x.fillText('Firme', lx + 76, ly + 46);
+    x.fillStyle = C.mu; x.font = '600 24px Inter, Arial, sans-serif'; x.fillText(('MEU MÊS · ' + md.y).split('').join(String.fromCharCode(8202)), pad, 188);
+    x.fillStyle = C.fg; x.font = '800 68px "Bricolage Grotesque", Arial, sans-serif';
+    x.fillText(md.monthName.charAt(0).toUpperCase() + md.monthName.slice(1), pad, 256);
+    // blocks: one row each, name on the left and numbers on the right
+    const blocks = [];
+    if (sel.pureza) blocks.push({ c: C.gold, t: 'Pureza', v: [[md.clean, md.clean === 1 ? 'dia limpo' : 'dias limpos'], [md.cleanStreak, md.cleanStreak === 1 ? 'dia seguido' : 'seguidos'], [md.fails, md.fails === 1 ? 'recaída' : 'recaídas']] });
+    if (sel.biblia) blocks.push({ c: C.fg, t: 'Bíblia', v: [[md.chapters, md.chapters === 1 ? 'capítulo' : 'capítulos'], [md.readDays, md.readDays === 1 ? 'dia lendo' : 'dias lendo'], [md.readStreak, md.readStreak === 1 ? 'dia seguido' : 'seguidos']] });
+    if (sel.devo) blocks.push({ c: C.gold, t: 'Devocionais', v: [[md.devos, 'no mês'], [md.devoStreak, md.devoStreak === 1 ? 'dia seguido' : 'seguidos']] });
+    if (sel.treino) blocks.push({ c: C.blue, t: 'Treino', v: [[md.trDays, md.trDays === 1 ? 'dia' : 'dias'], [md.strength, 'musculação'], [md.cardioMin, 'min cardio'], [md.muay, 'Muay Thai']] });
+    let y = 300;
+    const avail = H - 300 - 150, nameW = 250, inner = W - pad * 2;
+    const bh = sel.cal ? 104 : Math.min(230, Math.floor(avail / Math.max(1, blocks.length)) - 18);
+    if (!sel.cal) y += Math.max(0, (avail - blocks.length * (bh + 18)) / 2);
+    const big = !sel.cal;
+    blocks.forEach(bk => {
+      x.fillStyle = C.card; x.beginPath(); x.roundRect(pad, y, inner, bh, 22); x.fill();
+      x.fillStyle = bk.c; x.beginPath(); x.arc(pad + 34, y + bh / 2, 8, 0, Math.PI * 2); x.fill();
+      x.fillStyle = C.fg; x.font = `700 ${big ? 34 : 28}px Inter, Arial, sans-serif`; x.fillText(bk.t, pad + 56, y + bh / 2 + 10);
+      const colW = (inner - nameW - 20) / bk.v.length;
+      bk.v.forEach(([n, l], i) => {
+        const cx = pad + nameW + i * colW;
+        x.fillStyle = C.fg; x.font = `800 ${big ? 66 : 44}px "Bricolage Grotesque", Arial, sans-serif`; x.fillText(String(n), cx, y + bh / 2 + (big ? 14 : 8));
+        x.fillStyle = C.mu; x.font = `500 ${big ? 23 : 19}px Inter, Arial, sans-serif`; x.fillText(l, cx, y + bh / 2 + (big ? 50 : 34));
+      });
+      y += bh + (big ? 18 : 14);
+    });
+    // calendar
+    if (sel.cal) {
+      y += 14;
+      const rows = Math.ceil((md.offset + md.daysIn) / 7), cw = (W - pad * 2) / 7, chh = Math.max(62, Math.min(100, (H - 110 - 60 - y - 34) / rows));
+      x.fillStyle = C.mu; x.font = '600 22px Inter, Arial, sans-serif';
+      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((d, i) => x.fillText(d, pad + i * cw + cw / 2 - 7, y + 20)); y += 34;
+      md.days.forEach((dd, i) => {
+        const pos = md.offset + i, cx = pad + (pos % 7) * cw, cy = y + Math.floor(pos / 7) * chh;
+        const clean = sel.pureza && dd.st === 'clean', fail = sel.pureza && dd.st === 'fail';
+        x.fillStyle = clean ? 'rgba(228,179,92,.16)' : fail ? 'rgba(226,112,95,.16)' : C.card; x.beginPath(); x.roundRect(cx + 4, cy + 4, cw - 8, chh - 8, 14); x.fill();
+        if (dd.st === 'today') { x.strokeStyle = C.gold; x.lineWidth = 3; x.beginPath(); x.roundRect(cx + 5.5, cy + 5.5, cw - 11, chh - 11, 13); x.stroke(); }
+        x.fillStyle = dd.st === 'future' ? 'rgba(142,149,166,.45)' : clean ? C.gold : fail ? C.red : C.fg;
+        x.font = '600 24px Inter, Arial, sans-serif'; const tw = x.measureText(String(dd.d)).width; x.fillText(String(dd.d), cx + cw / 2 - tw / 2, cy + chh / 2 - (chh > 74 ? 2 : 6));
+        const dots = []; if (sel.biblia && dd.bib) dots.push(C.fg); if (sel.devo && dd.dv) dots.push(C.gold); if (sel.treino && dd.tr) dots.push(C.blue);
+        dots.forEach((col, j) => { x.fillStyle = col; x.beginPath(); x.arc(cx + cw / 2 + (j - (dots.length - 1) / 2) * 14, cy + chh - 18, 5, 0, Math.PI * 2); x.fill(); });
+      });
+      y += rows * chh + 34;
+      // legend
+      const leg = []; if (sel.pureza) leg.push([C.gold, 'Limpo', 'sq']); if (sel.biblia) leg.push([C.fg, 'Bíblia']); if (sel.devo) leg.push([C.gold, 'Devocional']); if (sel.treino) leg.push([C.blue, 'Treino']);
+      let lx2 = pad + 4; x.font = '500 22px Inter, Arial, sans-serif';
+      leg.forEach(([col, t, sq]) => { x.fillStyle = col; x.beginPath(); if (sq) x.roundRect(lx2, y - 16, 16, 16, 4); else x.arc(lx2 + 7, y - 8, 7, 0, Math.PI * 2); x.fill(); x.fillStyle = C.mu; x.fillText(t, lx2 + 24, y); lx2 += 40 + x.measureText(t).width + 20; });
+    }
+    x.fillStyle = C.mu; x.font = '500 24px Inter, Arial, sans-serif'; x.fillText('Estai firmes · Gálatas 5:1', pad, H - 56);
+    return new Promise(res => cv.toBlob(res, 'image/png'));
+  }
+  function monthShareSheet() {
+    openSheet(`
+      <h2>Compartilhar o mês</h2>
+      <p class="muted" style="font-size:14px">Escolha o que vai aparecer na imagem.</p>
+      <div class="list">${MSHARE.map(([k, n]) => `<button class="step" data-msel="${k}" aria-pressed="${!!mSel[k]}"><span class="box"></span><span>${n}${k === 'pureza' ? ' <span class="muted" style="font-size:12px">(mostra seus dias limpos e recaídas)</span>' : ''}</span></button>`).join('')}</div>
+      <button class="btn primary block" id="mGo">Gerar imagem</button>
+      <button class="btn ghost block" id="mCancel">Cancelar</button>`, ov => {
+      ov.querySelectorAll('[data-msel]').forEach(b => b.onclick = () => {
+        const k = b.dataset.msel; mSel[k] = !mSel[k]; b.setAttribute('aria-pressed', mSel[k]);
+        try { localStorage.setItem('firme.mshare', JSON.stringify(mSel)); } catch (e) {}
+      });
+      $('#mCancel').onclick = closeSheet;
+      $('#mGo').onclick = () => {
+        if (!['pureza', 'biblia', 'devo', 'treino'].some(k => mSel[k])) return toast('Escolha pelo menos um item além do calendário');
+        const md = monthData(), sel = { ...mSel };
+        const lines = ['Meu mês de ' + md.monthName + ' no Firme:'];
+        if (sel.pureza) lines.push('• ' + md.clean + ' dias limpos');
+        if (sel.biblia) lines.push('• Bíblia: ' + md.chapters + ' capítulos em ' + md.readDays + ' dias');
+        if (sel.devo) lines.push('• ' + md.devos + ' devocionais');
+        if (sel.treino) lines.push('• Treino: ' + md.trDays + ' dias' + (md.cardioMin ? ', ' + md.cardioMin + ' min de cardio' : ''));
+        lines.push('Estai firmes (Gálatas 5:1)');
+        closeSheet();
+        shareCard({ maker: () => makeMonthCard(md, sel), ref: 'resumo de ' + md.monthName }, 'firme-' + md.monthName + '-' + md.y + '.png', lines.join('\n'));
+      };
+    });
   }
 
   // ---------- Aba Treino ----------
@@ -1808,6 +1928,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       return render();
     }
     if (t.dataset.mgo) { const [b, c] = t.dataset.mgo.split(':').map(Number); return openChapter(b, c); }
+    if (id === 'shareMonth') return monthShareSheet();
     if (id === 'selClear') { rsel = new Set(); return render(); }
     if (id === 'selFav' && rsel.size) return favSheet(newFav(bv.b, bv.c, rsel), true);
     if (id === 'selShare' && rsel.size) return shareVerses(bv.b, bv.c, rsel);
