@@ -32,6 +32,8 @@
   --danger: #e2705f;
   --danger-soft: rgba(226,112,95,.14);
   --ok: #82c79f;
+  --train: #7fb2e5;
+  --train-soft: rgba(127,178,229,.16);
   --font-display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-verse: "Literata", Georgia, "Times New Roman", serif;
@@ -180,6 +182,21 @@ textarea { min-height: 96px; resize: vertical; }
 .reader .v { cursor: pointer; border-radius: 4px; padding: 1px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .reader .v sup { font-family: var(--font-body); font-size: 11px; color: var(--muted); font-weight: 600; margin: 0 3px 0 2px; }
 .reader .v.mk { background: var(--gold-soft); box-shadow: inset 0 -2px 0 var(--gold); }
+.reader .v.sel { background: var(--train-soft); box-shadow: inset 0 -2px 0 var(--train); }
+.selbar { position: fixed; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 25; padding: 0 max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+.selbar .in { max-width: 520px; margin: 0 auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: grid; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.selbar .acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.selbar .acts button { background: var(--surface); border-radius: 10px; padding: 9px 4px; font-size: 13px; font-weight: 600; }
+.selbar .acts button.pri { background: var(--gold); color: #1a1408; }
+.fav-note { border-left: 3px solid var(--gold); padding: 6px 10px; background: var(--surface-2); border-radius: 0 8px 8px 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.share-img { width: 100%; max-width: 100%; border-radius: 14px; display: block; border: 1px solid var(--line); }
+.tcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tcal .dow { font-size: 11px; text-align: center; color: var(--muted); font-weight: 600; }
+.tcal .d { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-size: 13px; background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; position: relative; }
+.tcal .d.on { background: var(--train-soft); color: var(--train); font-weight: 700; }
+.tcal .d.today { outline: 2px solid var(--train); outline-offset: -2px; color: var(--fg); }
+.tcal .d.future { opacity: .45; }
+.tcal .d small { position: absolute; bottom: 2px; font-size: 8px; letter-spacing: .02em; }
 .reader .v.mk sup { color: var(--gold); }
 .navrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
 .back { color: var(--muted); font-size: 14px; padding: 6px 0; justify-self: start; text-align: left; }
@@ -202,11 +219,23 @@ textarea { min-height: 96px; resize: vertical; }
 .devo .body { font-size: 16px; line-height: 1.65; }
 
 .cal .d { position: relative; }
-.cal .d.bib::after, .cal .d.dv::before { content: ""; position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; }
-.cal .d.bib::after { background: var(--fg); }
-.cal .d.dv::before { background: var(--gold); box-shadow: 0 0 0 1px var(--bg); }
-.cal .d.bib.dv::after { margin-left: -6.5px; }
-.cal .d.bib.dv::before { margin-left: 1.5px; }
+.cal .dots { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; }
+.cal .dots i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+.cal .dots .b { background: var(--fg); }
+.cal .dots .v { background: var(--gold); box-shadow: 0 0 0 1px var(--bg); }
+.cal .dots .t { background: var(--train); }
+.train-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.train-btn { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: left; display: grid; gap: 2px; min-width: 0; }
+.train-btn b { font-size: 15px; font-weight: 600; }
+.train-btn small { font-size: 12px; color: var(--muted); }
+.train-btn[aria-pressed="true"] { background: var(--train-soft); border-color: var(--train); }
+.train-btn[aria-pressed="true"] b { color: var(--train); }
+.train-btn.sug { border-style: dashed; border-color: var(--train); }
+.train-btn.wide { grid-column: 1 / -1; }
+.type-bars { display: grid; gap: 8px; }
+.type-bar { display: grid; grid-template-columns: 112px 1fr 28px; gap: 8px; align-items: center; font-size: 13px; }
+.type-bar .bar i { background: var(--train); }
+.type-bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .devo-row { display: flex; gap: 10px; align-items: baseline; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; text-align: left; width: 100%; }
 .devo-row small { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; width: 44px; }
 .devo-row span { flex: 1; min-width: 0; }
@@ -228,7 +257,7 @@ nav.tabs {
   border-top: 1px solid var(--line);
   padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
-nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+nav.tabs .inner { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 nav.tabs a { display: grid; justify-items: center; gap: 3px; font-size: 10.5px; white-space: nowrap; color: var(--muted); text-decoration: none; padding: 4px 0; font-weight: 500; }
 nav.tabs a svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav.tabs a[aria-current="page"] { color: var(--gold); }
@@ -255,7 +284,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
 .step[aria-pressed="true"] .box::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #0c0e13; border-bottom: 2px solid #0c0e13; transform: rotate(-45deg) translate(1px,-1px); }
 .timer { font-family: var(--font-display); font-size: 15px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+.toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.4);
   background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; max-width: calc(100% - 32px); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -271,6 +300,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10"/></svg>Início</a>
     <a href="#desafio" data-tab="desafio"><svg viewBox="0 0 24 24"><path d="M5 5v14M9 5v14M13 5v14M17 5v14M3 17 19 7"/></svg>Desafio</a>
     <a href="#incentivo" data-tab="incentivo"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.7 2-4.7.3 1.7 1.2 2.7 2 2.7 0-3 0-5.5 1-8z"/></svg>Incentivo</a>
+    <a href="#treino" data-tab="treino"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>Treino</a>
     <a href="#biblia" data-tab="biblia"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3"/><path d="M12 7v7M9.5 9.5h5"/></svg>Bíblia</a>
     <a href="#diario" data-tab="diario"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg>Diário</a>
     <a href="#perfil" data-tab="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
@@ -392,7 +422,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
         'Quero recuperar meu tempo, minha energia e meu foco.',
       ],
       onboarded: false,
-      seen: {}, links: [], dailyDone: {},
+      seen: {}, links: [], dailyDone: {}, workouts: [],
       bible: { read: {}, marks: {}, last: null, plan: null, devo: {} },
     };
   }
@@ -410,7 +440,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
   const pristine = !loaded; // aparelho novo: a conta tem prioridade
   if (loaded && !S.updatedAt) S.updatedAt = 1; // dados de antes da conta: valem, mas perdem para um salvamento real mais novo
   const untouched = () => pristine && (S.updatedAt || 0) < 2; // ninguém usou o app neste aparelho ainda
-  const isEmptyState = st => !st.onboarded && !(st.relapses || []).length && !(st.journal || []).length && !(st.victories || []).length && !Object.keys(((st.bible || {}).read) || {}).length && !Object.keys(((st.bible || {}).devo) || {}).length;
+  const isEmptyState = st => !st.onboarded && !(st.workouts || []).length && !(st.relapses || []).length && !(st.journal || []).length && !(st.victories || []).length && !Object.keys(((st.bible || {}).read) || {}).length && !Object.keys(((st.bible || {}).devo) || {}).length;
 
   // ---------- Conta (progresso salvo na conta Claude) ----------
   const CLOUD = { ref: null, status: 'checking', name: '', avatar: '', lastSync: 0, ready: false, timer: null, chain: Promise.resolve() };
@@ -590,6 +620,94 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
   const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#1d2230"/><g fill="#e4b35c"><rect x="44" y="16" width="12" height="62" rx="2"/><rect x="24" y="30" width="52" height="11" rx="2"/><rect x="56" y="51" width="15" height="10" rx="2"/></g><rect x="22" y="80" width="56" height="6" rx="3" fill="#ecebe4"/></svg>';
 
   // ---------- views ----------
+  // ---------- Treino ----------
+  const WTYPES = {
+    costas: { n: 'Costas + Bíceps', g: 'Musculação' },
+    peito: { n: 'Peito + Tríceps', g: 'Musculação' },
+    perna: { n: 'Perna', g: 'Musculação' },
+    cardio: { n: 'Cardio', g: 'Cardio' },
+    muay: { n: 'Muay Thai', g: 'Luta' },
+  };
+  const CARDIO = { bike: 'Bike', esteira: 'Caminhada na esteira', rua: 'Caminhada na rua' };
+  const SPLIT = ['costas', 'peito', 'perna'];
+  const todayWorkouts = () => { const k = dayKey(new Date()); return S.workouts.filter(w => w.day === k); };
+  function nextSplit() {
+    const last = S.workouts.filter(w => SPLIT.includes(w.type)).sort((a, b) => b.at.localeCompare(a.at))[0];
+    return last ? SPLIT[(SPLIT.indexOf(last.type) + 1) % 3] : 'costas';
+  }
+  const wDetail = w => w.type === 'cardio' ? (CARDIO[w.sub] || 'Cardio') + (w.min ? ' · ' + w.min + ' min' : '') : w.type === 'muay' && w.min ? w.min + ' min' : '';
+  function trainCard() {
+    const tw = todayWorkouts(), sug = nextSplit(), doneSplit = tw.some(w => SPLIT.includes(w.type));
+    const streak = streakOf(new Set(S.workouts.map(w => w.day)));
+    const btn = (t, extra = '') => {
+      const w = tw.find(x => x.type === t);
+      const small = w ? (wDetail(w) || 'Feito hoje ✓') : (t === sug && !doneSplit ? 'Sugerido hoje' : t === 'cardio' ? 'Bike, esteira ou rua' : WTYPES[t].g);
+      return `<button class="train-btn ${extra} ${!w && t === sug && !doneSplit ? 'sug' : ''}" data-train="${t}" aria-pressed="${!!w}"><b>${WTYPES[t].n}</b><small>${esc(small)}</small></button>`;
+    };
+    return `<section class="card">
+      <div class="spread"><h3>Treino de hoje</h3>${streak ? `<span class="tag">Sequência: ${streak} ${streak === 1 ? 'dia' : 'dias'}</span>` : ''}</div>
+      <div class="train-grid">${btn('costas')}${btn('peito')}${btn('perna')}${btn('cardio')}${btn('muay', 'wide')}</div>
+      <p class="muted" style="font-size:12px">Toque para marcar o que você treinou hoje. Toque de novo para desmarcar.</p>
+    </section>`;
+  }
+  function cardioSheet() {
+    const cur = todayWorkouts().find(w => w.type === 'cardio');
+    let sub = cur ? cur.sub : 'bike';
+    openSheet(`
+      <h2>Cardio de hoje</h2>
+      <div class="row" id="cSub">${Object.entries(CARDIO).map(([k, n]) => `<button class="chip" data-csub="${k}" aria-pressed="${k === sub}">${n}</button>`).join('')}</div>
+      <label class="eyebrow" for="cMin">Minutos</label>
+      <input type="number" id="cMin" inputmode="numeric" min="1" max="600" value="${cur && cur.min ? cur.min : 30}">
+      <button class="btn primary block" id="cSave">${cur ? 'Atualizar cardio' : 'Marcar cardio'}</button>
+      ${cur ? '<button class="btn danger block" id="cDel">Remover cardio de hoje</button>' : ''}
+      <button class="btn ghost block" id="cCancel">Cancelar</button>`, ov => {
+      ov.querySelectorAll('[data-csub]').forEach(b => b.onclick = () => {
+        sub = b.dataset.csub; ov.querySelectorAll('[data-csub]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      });
+      $('#cCancel').onclick = closeSheet;
+      if (cur) $('#cDel').onclick = () => { S.workouts = S.workouts.filter(w => w !== cur); save(); closeSheet(); render(); };
+      $('#cSave').onclick = () => {
+        const min = Math.max(0, Math.min(600, parseInt($('#cMin').value, 10) || 0));
+        if (cur) { cur.sub = sub; cur.min = min; }
+        else S.workouts.push({ id: uid(), at: new Date().toISOString(), day: dayKey(new Date()), type: 'cardio', sub, min });
+        save(); closeSheet(); render(); toast('Cardio marcado: ' + CARDIO[sub] + (min ? ' · ' + min + ' min' : ''));
+      };
+    });
+  }
+  function toggleTrain(t) {
+    if (t === 'cardio') return cardioSheet();
+    const k = dayKey(new Date()), w = S.workouts.find(x => x.day === k && x.type === t);
+    if (w) S.workouts = S.workouts.filter(x => x !== w);
+    else {
+      S.workouts.push({ id: uid(), at: new Date().toISOString(), day: k, type: t });
+      const st = streakOf(new Set(S.workouts.map(x => x.day)));
+      toast(WTYPES[t].n + ' marcado' + (st > 1 ? ` · ${st} dias seguidos` : '') + '. Corpo é templo!');
+    }
+    save(); render();
+  }
+  function trainMonth(y, m, daysIn, monthName) {
+    const list = S.workouts.filter(w => { const [yy, mm] = w.day.split('-').map(Number); return yy === y && mm - 1 === m; }).sort((a, b) => b.at.localeCompare(a.at));
+    const days = new Set(list.map(w => w.day)).size;
+    const count = t => list.filter(w => w.type === t).length;
+    const cardioMin = list.filter(w => w.type === 'cardio').reduce((a, w) => a + (w.min || 0), 0);
+    const streak = streakOf(new Set(S.workouts.map(w => w.day)));
+    const maxC = Math.max(1, ...Object.keys(WTYPES).map(count));
+    const bars = Object.keys(WTYPES).map(t => `<div class="type-bar"><span>${WTYPES[t].n}</span><div class="bar"><i style="width:${(count(t) / maxC * 100).toFixed(0)}%"></i></div><span>${count(t)}</span></div>`).join('');
+    const rows = list.slice(0, 31).map(w => { const d = +w.day.split('-')[2]; return `<div class="devo-row"><small>${d}/${String(m + 1).padStart(2, '0')}</small><span>${WTYPES[w.type].n}${wDetail(w) ? ' <span class="muted" style="font-size:13px">· ' + esc(wDetail(w)) + '</span>' : ''}</span><button class="del" data-wdel="${esc(w.id)}" style="flex:none">Apagar</button></div>`; }).join('');
+    return `<section class="card">
+      <div class="spread"><h2>Treino em ${monthName}</h2><span class="tag">${days} ${days === 1 ? 'dia' : 'dias'}</span></div>
+      <div class="stats">
+        <div class="stat"><b>${days}</b><span>Dias treinados no mês</span></div>
+        <div class="stat"><b>${streak}</b><span>Dias seguidos treinando</span></div>
+        <div class="stat"><b>${count('costas') + count('peito') + count('perna')}</b><span>Treinos de musculação</span></div>
+        <div class="stat"><b>${cardioMin}</b><span>Minutos de cardio</span></div>
+      </div>
+      <span class="eyebrow">Treinos por tipo no mês</span>
+      <div class="type-bars">${bars}</div>
+      ${rows ? `<span class="eyebrow">Histórico</span><div class="list">${rows}</div>` : '<p class="muted" style="font-size:14px">Nenhum treino marcado este mês. Marque o de hoje na tela Início.</p>'}
+    </section>`;
+  }
+
   function viewInicio() {
     const v = verseOfDay();
     const today = dayKey(new Date());
@@ -628,6 +746,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
         <div class="spread"><h3>Como você está hoje?</h3>${mood ? '<span class="tag">salvo</span>' : ''}</div>
         <div class="row" id="moods">${MOODS.map(m => `<button class="chip" aria-pressed="${mood === m}" data-mood="${m}">${m}</button>`).join('')}</div>
       </section>
+      ${trainShortcut()}
       <section class="stats">
         <div class="stat"><b>${Math.floor(bestStreak() / DAY)}</b><span>Melhor sequência (dias)</span></div>
         <div class="stat"><b>${S.victories.length}</b><span>Tentações vencidas</span></div>
@@ -649,7 +768,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     const daysIn = new Date(y, m + 1, 0).getDate();
     const monthName = now.toLocaleString('pt-BR', { month: 'long' });
     const relDays = new Set(S.relapses.map(r => dayKey(r.at)));
-    const bibDays = new Set(Object.values(B().read).map(dayKey)), dvDays = new Set(Object.keys(B().devoLog));
+    const bibDays = new Set(Object.values(B().read).map(dayKey)), dvDays = new Set(Object.keys(B().devoLog)), trDays = new Set(S.workouts.map(w => w.day));
     const todayK = dayKey(now), startK = dayKey(S.firstStart);
     let clean = 0, fails = 0;
     const cells = [];
@@ -663,7 +782,8 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       else if (relDays.has(k)) { cls = 'fail'; fails++; }
       else if (k === todayK) cls = 'today';
       else { cls = 'clean'; clean++; }
-      cells.push(`<span class="d ${cls} ${bibDays.has(k) ? 'bib' : ''} ${dvDays.has(k) ? 'dv' : ''}">${d}</span>`);
+      const dots = (bibDays.has(k) ? '<i class="b"></i>' : '') + (dvDays.has(k) ? '<i class="v"></i>' : '') + (trDays.has(k) ? '<i class="t"></i>' : '');
+      cells.push(`<span class="d ${cls}">${d}${dots ? `<span class="dots">${dots}</span>` : ''}</span>`);
     }
     const groups = [];
     for (let left = clean; left > 0; left -= 5) groups.push(tallySvg(Math.min(5, left)));
@@ -678,7 +798,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       </section>
       <section class="card">
         <div class="cal">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<span class="dow">${x}</span>`).join('')}${cells.join('')}</div>
-        <div class="legend"><span><i style="background:var(--gold)"></i>Limpo</span><span><i style="background:var(--danger)"></i>Recaída</span><span><i style="border:2px solid var(--gold)"></i>Hoje</span><span><i style="background:var(--fg);border-radius:50%;width:6px;height:6px;vertical-align:1px"></i>Leu a Bíblia</span><span><i style="background:var(--gold);border-radius:50%;width:6px;height:6px;vertical-align:1px"></i>Devocional</span></div>
+        <div class="legend"><span><i style="background:var(--gold)"></i>Limpo</span><span><i style="background:var(--danger)"></i>Recaída</span><span><i style="border:2px solid var(--gold)"></i>Hoje</span><span><i style="background:var(--fg);border-radius:50%;width:6px;height:6px;vertical-align:1px"></i>Leu a Bíblia</span><span><i style="background:var(--gold);border-radius:50%;width:6px;height:6px;vertical-align:1px"></i>Devocional</span><span><i style="background:var(--train);border-radius:50%;width:6px;height:6px;vertical-align:1px"></i>Treino</span></div>
       </section>
       <section class="stats">
         <div class="stat"><b>${clean}</b><span>Dias limpos no mês</span></div>
@@ -710,7 +830,8 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
           const rows = bib.devoList.map(r => `<button class="devo-row" data-devo="${r.i}"><small>${r.day}/${String(m + 1).padStart(2, '0')}</small><span>${esc(DEVOS[r.i][0])}</span><span class="tag win" style="flex:none">✓</span></button>`).join('');
           return `<div class="list">${head}${rows || (head ? '' : '')}</div>${rows ? '' : '<p class="muted" style="font-size:14px">Nenhum devocional concluído este mês ainda.</p>'}`;
         })()}
-      </section>`;
+      </section>
+      `;
   }
   function bibleMonth(y, m, daysIn) {
     const bb = B(), per = Array(daysIn + 1).fill(0), dv = Array(daysIn + 1).fill(false);
@@ -931,31 +1052,22 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
         <p class="muted">${bibleStats().per[bv.b]} de ${n} capítulos lidos</p>
         <div class="chs">${Array.from({ length: n }, (_, i) => i + 1).map(c => `<button data-bch="${c}" class="${bb.read[bv.b + ':' + c] ? 'read' : ''} ${last && last[0] === bv.b && last[1] === c ? 'last' : ''}">${c}</button>`).join('')}</div>`;
     }
-    if (bv.mode === 'marks') {
-      const ms = Object.entries(bb.marks).sort((a, b) => new Date(b[1].at) - new Date(a[1].at));
-      return `
-        <button class="back" data-bnav="books">← Livros</button>
-        <header class="top"><h1>Versículos marcados</h1></header>
-        <div class="list">${ms.length ? ms.map(([k, m]) => {
-          const [b, c, v] = k.split(':').map(Number);
-          return `<div class="mark-item"><span class="ref">${BOOKS[b]} ${c}:${v}</span><p class="verse">“${esc(m.t)}”</p>
-            <div class="row"><button class="chip" data-mgo="${k}">Abrir capítulo</button><button class="del" data-mdel="${k}">Desmarcar</button></div></div>`;
-        }).join('') : '<p class="muted">Nenhum versículo marcado. Na leitura, toque num versículo para marcar.</p>'}</div>`;
-    }
+    if (bv.mode === 'marks') return viewFavs();
     if (bv.mode === 'read') {
       const b = bv.b, c = bv.c, key = b + ':' + c, isRead = !!bb.read[key];
       const nChap = BMETA[b].length;
       const hasPrev = b > 0 || c > 1, hasNext = b < 65 || c < nChap;
       let body;
       if (BIBLE) {
-        body = `<div class="reader">${BIBLE[b][c - 1].map((t, i) => `<span class="v ${bb.marks[key + ':' + (i + 1)] ? 'mk' : ''}" data-bv="${i + 1}"><sup>${i + 1}</sup>${esc(t)}</span> `).join('')}</div>`;
+        const favSet = favVersesOf(b, c);
+        body = `<div class="reader">${BIBLE[b][c - 1].map((t, i) => `<span class="v ${favSet.has(i + 1) ? 'mk' : ''} ${rsel.has(i + 1) ? 'sel' : ''}" data-bv="${i + 1}"><sup>${i + 1}</sup>${esc(t)}</span> `).join('')}</div><div id="selbarHost">${selBar()}</div>`;
       } else if (bibleErr) {
         body = `<div class="card"><p>Não consegui carregar o texto da Bíblia. Verifique a internet e tente de novo.</p><button class="btn" id="bibRetry">Tentar de novo</button></div>`;
       } else { loadBible(); body = '<p class="muted">Carregando o texto…</p>'; }
       return `
         <div class="navrow"><button class="back" data-bnav="chapters">← ${BOOKS[b]}</button><span></span><span class="muted" style="font-size:13px">${c} de ${nChap}</span></div>
         <header class="top"><h1>${BOOKS[b]} ${c}</h1></header>
-        <p class="muted" style="font-size:13px">Toque num versículo para marcar.</p>
+        <p class="muted" style="font-size:13px">Toque nos versículos para selecionar e salvar nos favoritos ou compartilhar.</p>
         ${body}
         ${bv.ctx ? `<button class="btn primary block" id="planRead">Concluir leitura do plano</button><button class="btn ghost block" data-bnav="plan">Voltar ao plano</button>` : ''}
         <button class="btn ${isRead || bv.ctx ? 'ghost' : 'primary'} block" id="bibRead" ${bv.ctx ? 'hidden' : ''}>${isRead ? 'Lido ✓ (toque para desmarcar)' : (hasNext ? 'Marcar como lido e ir ao próximo' : 'Marcar como lido')}</button>
@@ -967,7 +1079,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     }
     const st = bibleStats();
     const last = bb.last;
-    const nMarks = Object.keys(bb.marks).length;
+    const nMarks = favs().length;
     const bookBtn = i => {
       const n = BMETA[i].length, r = st.per[i];
       return `<button class="book ${r === n ? 'done' : ''}" data-bk="${i}"><b>${BOOKS[i]}</b><div class="bar thin"><i style="width:${(r / n * 100).toFixed(1)}%"></i></div><small>${r}/${n}</small></button>`;
@@ -993,7 +1105,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       ${(() => { const i = devoToday(), dv = DEVOS[i], dd = B().devo || {}; return `<section class="card"><div class="spread"><span class="eyebrow">Devocional de hoje · ${new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}</span>${devoDoneOn(i, dayKey(new Date())) ? '<span class="tag win">Concluído</span>' : ''}</div><h3>${esc(dv[0])}</h3><span class="ref">${refTxt(dv[1])}</span><div class="row"><button class="btn primary" data-devo="${i}">Ler devocional</button><button class="btn ghost" data-bnav="devos">Todos</button></div></section>`; })()}
       <div class="row">
         <button class="btn primary" id="bibCont">${last ? 'Continuar: ' + BOOKS[last[0]] + ' ' + last[1] : 'Começar por João 1'}</button>
-        <button class="btn" data-bnav="marks">Marcados (${nMarks})</button>
+        <button class="btn" data-bnav="marks">Favoritos (${nMarks})</button>
       </div>
       <h2>Antigo Testamento</h2>
       <div class="books">${BOOKS.slice(0, 39).map((_, i) => bookBtn(i)).join('')}</div>
@@ -1001,7 +1113,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       <div class="books">${BOOKS.slice(39).map((_, i) => bookBtn(i + 39)).join('')}</div>`;
   }
   function openChapter(b, c, ctx) {
-    bv = { mode: 'read', b, c, ctx: ctx || null }; B().last = [b, c]; save();
+    rsel = new Set(); bv = { mode: 'read', b, c, ctx: ctx || null }; B().last = [b, c]; save();
     if (tab !== 'biblia') { tab = 'biblia'; skipRoute = true; location.hash = '#biblia'; }
     render(); window.scrollTo(0, 0);
   }
@@ -1200,6 +1312,10 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
         <button class="btn ${done ? 'ghost' : 'primary'}" id="devoDone">${done ? 'Concluído ✓' : 'Concluir devocional'}</button>
         <button class="btn ${done && !readToday ? 'primary' : ''}" data-bopen="${b}:${c}">Ler ${BOOKS[b]} ${c} inteiro</button>
       </div>
+      <div class="row">
+        <button class="btn ghost" id="devoShare" ${txt ? '' : 'disabled'}>Compartilhar imagem</button>
+        <button class="btn ghost" id="devoFav" ${txt ? '' : 'disabled'}>Favoritar versículo</button>
+      </div>
       ${done && !readToday ? '<p class="muted" style="font-size:13px">Devocional feito. Para manter sua sequência de leitura, leia hoje pelo menos um capítulo da Bíblia.</p>' : ''}`;
   }
   function viewDevos() {
@@ -1219,8 +1335,204 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
     openChapter(b, c);
   }
 
+  // ---------- Versículos favoritos ----------
+  let rsel = new Set();
+  function favs() {
+    const bb = B();
+    if (!bb.favs) { // migra os versículos marcados antes
+      bb.favs = Object.entries(bb.marks || {}).map(([k, m]) => { const [b, c, v] = k.split(':').map(Number); return { id: 'm' + b + '_' + c + '_' + v, b, c, vs: [v], t: m.t, note: '', at: m.at }; });
+    }
+    return bb.favs;
+  }
+  function favVersesOf(b, c) { const out = new Set(); favs().forEach(f => { if (f.b === b && f.c === c) f.vs.forEach(v => out.add(v)); }); return out; }
+  function versesRef(b, c, vs) {
+    const a = [...vs].sort((x, y) => x - y), parts = [];
+    for (let i = 0; i < a.length; i++) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; parts.push(i === j ? '' + a[i] : a[i] + '–' + a[j]); i = j; }
+    return BOOKS[b] + ' ' + c + ':' + parts.join(', ');
+  }
+  const versesText = (b, c, vs) => [...vs].sort((x, y) => x - y).map(v => BIBLE[b][c - 1][v - 1]).join(' ');
+  function selBar() {
+    if (!rsel.size) return '';
+    return `<div class="selbar"><div class="in">
+      <div class="spread"><b style="font-size:14px">${esc(versesRef(bv.b, bv.c, rsel))}</b><span class="muted" style="font-size:12px">${rsel.size} ${rsel.size === 1 ? 'versículo' : 'versículos'}</span></div>
+      <div class="acts"><button class="pri" id="selFav">Favoritar</button><button id="selShare">Imagem</button><button id="selCopy">Copiar</button><button id="selClear">Limpar</button></div>
+    </div></div>`;
+  }
+  function favSheet(f, isNew) {
+    openSheet(`
+      <h2>${isNew ? 'Salvar nos favoritos' : 'Versículo favorito'}</h2>
+      <span class="ref">${esc(versesRef(f.b, f.c, f.vs))}</span>
+      <p class="verse" style="font-size:16px">“${esc(f.t)}”</p>
+      <label class="eyebrow" for="favNote">Seu comentário</label>
+      <textarea id="favNote" placeholder="O que Deus falou com você por este versículo? (opcional)">${esc(f.note || '')}</textarea>
+      <button class="btn primary block" id="favSave">${isNew ? 'Salvar favorito' : 'Salvar comentário'}</button>
+      ${isNew ? '' : '<button class="btn danger block" id="favDel">Remover dos favoritos</button>'}
+      <button class="btn ghost block" id="favCancel">Cancelar</button>`, () => {
+      $('#favCancel').onclick = closeSheet;
+      $('#favSave').onclick = () => {
+        f.note = $('#favNote').value.trim();
+        if (isNew) favs().unshift(f);
+        rsel = new Set(); save(); closeSheet(); render(); toast(isNew ? 'Salvo nos favoritos' : 'Comentário salvo');
+      };
+      if (!isNew) $('#favDel').onclick = () => { B().favs = favs().filter(x => x !== f); save(); closeSheet(); render(); toast('Removido dos favoritos'); };
+    });
+  }
+  function newFav(b, c, vs) { return { id: uid(), b, c, vs: [...vs].sort((x, y) => x - y), t: versesText(b, c, vs), note: '', at: new Date().toISOString() }; }
+  function viewFavs() {
+    const list = favs().slice().sort((a, b) => b.at.localeCompare(a.at));
+    return `
+      <button class="back" data-bnav="books">← Bíblia</button>
+      <header class="top"><h1>Versículos favoritos</h1></header>
+      <p class="muted">Na leitura, toque nos versículos para selecionar e salvar aqui, com um comentário seu.</p>
+      <div class="list">${list.length ? list.map(f => `
+        <article class="mark-item">
+          <span class="ref">${esc(versesRef(f.b, f.c, f.vs))}</span>
+          <p class="verse">“${esc(f.t)}”</p>
+          ${f.note ? `<div class="fav-note">${esc(f.note)}</div>` : ''}
+          <div class="row">
+            <button class="chip" data-fedit="${esc(f.id)}">${f.note ? 'Editar comentário' : 'Comentar'}</button>
+            <button class="chip" data-fshare="${esc(f.id)}">Imagem</button>
+            <button class="chip" data-mgo="${f.b}:${f.c}">Abrir capítulo</button>
+          </div>
+        </article>`).join('') : '<p class="muted">Nenhum favorito ainda.</p>'}</div>`;
+  }
+
+  // ---------- Imagem para compartilhar ----------
+  function wrapLines(ctx, text, maxW) {
+    const words = text.split(/\s+/), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line); return lines;
+  }
+  async function makeCard({ eyebrow, title, verse, ref, extra }) {
+    try { await Promise.all([document.fonts.load('italic 400 60px Literata'), document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('600 30px Inter')]); } catch (e) {}
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    if (!x.roundRect) x.roundRect = function (rx, ry, w, h) { this.rect(rx, ry, w, h); };
+    x.fillStyle = '#0c0e13'; x.fillRect(0, 0, W, H);
+    const g = x.createRadialGradient(W / 2, 120, 40, W / 2, 120, 900); g.addColorStop(0, 'rgba(228,179,92,.22)'); g.addColorStop(1, 'rgba(228,179,92,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // logo
+    const L = (lx, ly, s) => { x.fillStyle = '#e4b35c'; const r = (a, b, c, d) => { x.beginPath(); x.roundRect(lx + a * s, ly + b * s, c * s, d * s, 2 * s); x.fill(); };
+      r(44, 16, 12, 62); r(24, 30, 52, 11); r(56, 51, 15, 10); x.fillStyle = '#ecebe4'; x.beginPath(); x.roundRect(lx + 22 * s, ly + 80 * s, 56 * s, 6 * s, 3 * s); x.fill(); };
+    L(90, 96, 0.9);
+    x.fillStyle = '#ecebe4'; x.font = '800 52px "Bricolage Grotesque", Georgia, sans-serif'; x.textBaseline = 'alphabetic'; x.fillText('Firme', 190, 158);
+    const pad = 96, maxW = W - pad * 2; let y = 300;
+    x.fillStyle = '#8e95a6'; x.font = '600 28px Inter, Arial, sans-serif';
+    x.fillText(eyebrow.toUpperCase().split('').join(String.fromCharCode(8202)), pad, y); y += 40;
+    if (title) { x.fillStyle = '#ecebe4'; x.font = '800 60px "Bricolage Grotesque", Georgia, sans-serif'; for (const l of wrapLines(x, title, maxW)) { y += 68; x.fillText(l, pad, y); } y += 30; }
+    // verse: fit size, leaving room for the reference, the "Para hoje" block and the footer
+    x.font = '400 32px Inter, Arial, sans-serif';
+    const extraLines = extra ? wrapLines(x, extra.text, maxW).slice(0, 3) : [];
+    const extraH = extra ? 70 + 52 + extraLines.length * 46 : 0;
+    const room = H - y - 90 - extraH - 170;
+    let size = 64, lines;
+    for (; size >= 30; size -= 2) { x.font = `italic 400 ${size}px Literata, Georgia, serif`; lines = wrapLines(x, '“' + verse + '”', maxW); if (lines.length * size * 1.42 <= room) break; }
+    x.fillStyle = '#ecebe4'; x.font = `italic 400 ${size}px Literata, Georgia, serif`;
+    for (const l of lines) { y += size * 1.42; x.fillText(l, pad, y); }
+    y += 78; x.fillStyle = '#e4b35c'; x.font = '700 36px Inter, Arial, sans-serif'; x.fillText(ref, pad, y);
+    if (extra) {
+      y += 70; x.fillStyle = 'rgba(236,235,228,.08)'; x.fillRect(pad, y - 4, maxW, 2); y += 52;
+      x.fillStyle = '#8e95a6'; x.font = '600 26px Inter, Arial, sans-serif'; x.fillText(extra.label.toUpperCase(), pad, y);
+      x.fillStyle = '#ecebe4'; x.font = '400 32px Inter, Arial, sans-serif';
+      for (const l of extraLines) { y += 46; x.fillText(l, pad, y); }
+    }
+    x.fillStyle = '#8e95a6'; x.font = '500 26px Inter, Arial, sans-serif'; x.fillText('Estai firmes · Gálatas 5:1', pad, H - 80);
+    return new Promise(res => cv.toBlob(res, 'image/png'));
+  }
+  async function shareCard(opts, filename, text) {
+    toast('Gerando imagem…');
+    const blob = await makeCard(opts);
+    if (!blob) return toast('Não consegui gerar a imagem');
+    const url = URL.createObjectURL(blob);
+    const file = typeof File === 'function' ? new File([blob], filename, { type: 'image/png' }) : null;
+    const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) {}
+    openSheet(`
+      <h2>Compartilhar</h2>
+      <img class="share-img" src="${url}" alt="Imagem para compartilhar: ${esc(opts.ref)}">
+      ${canShare ? '<button class="btn primary block" id="shGo">Compartilhar imagem</button>' : ''}
+      ${dl ? `<button class="btn ${canShare ? '' : 'primary'} block" id="shSave">Salvar imagem</button>` : ''}
+      ${!canShare && !dl ? '<p class="muted" style="font-size:14px">Toque e segure na imagem para salvar ou compartilhar.</p>' : ''}
+      <button class="btn ghost block" id="shCopy">Copiar texto</button>
+      <button class="btn ghost block" id="shClose">Fechar</button>`, () => {
+      $('#shClose').onclick = () => { closeSheet(); URL.revokeObjectURL(url); };
+      $('#shCopy').onclick = () => { try { navigator.clipboard.writeText(text).then(() => toast('Texto copiado'), () => toast('Não consegui copiar')); } catch (e) { toast('Não consegui copiar'); } };
+      if (canShare) $('#shGo').onclick = () => { navigator.share({ files: [file], text }).catch(() => {}); };
+      if (dl) $('#shSave').onclick = () => { dl.save({ filename, data: blob }).then(() => toast('Imagem salva'), e => { if (e && e.code !== 'canceled' && e.code !== 'dismissed') toast('Não consegui salvar'); }); };
+    });
+  }
+  function shareVerses(b, c, vs) {
+    const ref = versesRef(b, c, vs), t = versesText(b, c, vs);
+    return shareCard({ eyebrow: 'Palavra de hoje', verse: t, ref }, 'firme-' + ref.replace(/[^\wÀ-ú]+/g, '-').toLowerCase() + '.png', '“' + t + '” ' + ref);
+  }
+  function shareDevo(i) {
+    const dv = DEVOS[i], [b, c, v1, v2] = dv[1], t = verseText(b, c, v1, v2), ref = refTxt(dv[1]);
+    return shareCard({ eyebrow: 'Devocional · ' + new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), title: dv[0], verse: t, ref, extra: { label: 'Para hoje', text: dv[4] } },
+      'firme-devocional-' + (i + 1) + '.png', dv[0] + '\n“' + t + '” ' + ref + '\n\nPara hoje: ' + dv[4]);
+  }
+
+  // ---------- Aba Treino ----------
+  const TVIDEOS = [
+    { t: 'costas', title: 'Treino de costas e bíceps (academia)', q: 'treino de costas e bíceps academia' },
+    { t: 'costas', title: 'Costas e bíceps em casa', q: 'treino costas e bíceps em casa halteres' },
+    { t: 'peito', title: 'Treino de peito e tríceps (academia)', q: 'treino de peito e tríceps academia' },
+    { t: 'peito', title: 'Flexões: peito e tríceps em casa', q: 'treino peito e tríceps flexões em casa' },
+    { t: 'perna', title: 'Treino de perna completo (academia)', q: 'treino de perna completo academia' },
+    { t: 'perna', title: 'Perna em casa sem equipamento', q: 'treino de perna em casa sem equipamento' },
+    { t: 'cardio', title: 'Bike ergométrica 30 minutos', q: 'treino bike ergométrica 30 minutos' },
+    { t: 'cardio', title: 'Caminhada na esteira inclinada', q: 'caminhada esteira inclinada 30 minutos' },
+    { t: 'cardio', title: 'Caminhada na rua: dicas e ritmo', q: 'caminhada ao ar livre dicas como caminhar melhor' },
+    { t: 'muay', title: 'Muay Thai: combinações básicas', q: 'muay thai combinações básicas aula' },
+    { t: 'muay', title: 'Shadow boxing de Muay Thai', q: 'shadow boxing muay thai 20 minutos' },
+    { t: 'muay', title: 'Condicionamento para Muay Thai', q: 'condicionamento físico muay thai treino em casa' },
+    { t: 'todos', title: 'Alongamento pós-treino (10 min)', q: 'alongamento pós treino 10 minutos' },
+  ];
+  let tFilter = 'todos';
+  function trainShortcut() {
+    const tw = todayWorkouts(), streak = streakOf(new Set(S.workouts.map(w => w.day)));
+    const done = tw.map(w => WTYPES[w.type].n + (w.type === 'cardio' ? ' (' + (CARDIO[w.sub] || '') + ')' : '')).join(' · ');
+    return `<section class="card">
+      <div class="spread"><h3>Treino de hoje</h3>${streak ? `<span class="tag">Sequência: ${streak} ${streak === 1 ? 'dia' : 'dias'}</span>` : ''}</div>
+      <p style="font-size:14px">${done ? '<span class="tag win">Feito ✓</span> ' + esc(done) : 'Ainda não treinou hoje. Sugestão: <b>' + WTYPES[nextSplit()].n + '</b>.'}</p>
+      <a href="#treino" class="btn ${done ? 'ghost' : 'primary'}" style="text-align:center;text-decoration:none">${done ? 'Ver treino' : 'Marcar treino'}</a>
+    </section>`;
+  }
+  function trainCal(y, m, daysIn) {
+    const now = new Date(), todayK = dayKey(now), off = new Date(y, m, 1).getDay();
+    const byDay = {}; S.workouts.forEach(w => { (byDay[w.day] = byDay[w.day] || []).push(w); });
+    const short = { costas: 'COS', peito: 'PEI', perna: 'PER', cardio: 'CAR', muay: 'MT' };
+    let cells = ''; for (let i = 0; i < off; i++) cells += '<span></span>';
+    for (let d = 1; d <= daysIn; d++) {
+      const k = dayKey(new Date(y, m, d)), ws = byDay[k] || [];
+      const lab = ws.length ? ws.map(w => short[w.type]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 2).join('+') : '';
+      cells += `<span class="d ${ws.length ? 'on' : ''} ${k === todayK ? 'today' : ''} ${k > todayK ? 'future' : ''}" title="${esc(ws.map(w => WTYPES[w.type].n).join(', '))}">${d}${lab ? `<small>${lab}</small>` : ''}</span>`;
+    }
+    return `<div class="tcal">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<span class="dow">${x}</span>`).join('')}${cells}</div>
+      <p class="muted" style="font-size:12px">COS costas+bíceps · PEI peito+tríceps · PER perna · CAR cardio · MT Muay Thai</p>`;
+  }
+  function viewTreino() {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), daysIn = new Date(y, m + 1, 0).getDate();
+    const monthName = now.toLocaleString('pt-BR', { month: 'long' });
+    const vids = TVIDEOS.filter(v => tFilter === 'todos' || v.t === tFilter || v.t === 'todos');
+    return `
+      <header class="top"><h1>Treino</h1></header>
+      <p class="muted">Cuidar do corpo também é parte da luta. Treinar gasta a energia, limpa a cabeça e fortalece o domínio próprio.</p>
+      ${trainCard()}
+      <section class="card">
+        <div class="spread"><h2>Calendário de ${monthName}</h2></div>
+        ${trainCal(y, m, daysIn)}
+      </section>
+      ${trainMonth(y, m, daysIn, monthName)}
+      <section class="card">
+        <h2>Vídeos para treinar</h2>
+        <div class="row">${[['todos', 'Todos'], ['costas', 'Costas + Bíceps'], ['peito', 'Peito + Tríceps'], ['perna', 'Perna'], ['cardio', 'Cardio'], ['muay', 'Muay Thai']].map(([k, n]) => `<button class="chip" data-tf="${k}" aria-pressed="${tFilter === k}">${n}</button>`).join('')}</div>
+        <div class="list">${vids.map(v => `<article class="res"><span class="eyebrow">${v.t === 'todos' ? 'Para todos' : WTYPES[v.t].n}</span><h3>${esc(v.title)}</h3><div class="acts"><a class="link" href="${esc(ytTop(v.q))}" target="_blank" rel="noopener">YouTube</a></div></article>`).join('')}</div>
+        <p class="muted" style="font-size:12px">Os botões abrem os vídeos mais vistos sobre cada treino no YouTube.</p>
+      </section>`;
+  }
+
   // ---------- routing & render ----------
-  const VIEWS = { inicio: viewInicio, desafio: viewDesafio, incentivo: viewIncentivo, biblia: viewBiblia, diario: viewDiario, perfil: viewPerfil };
+  const VIEWS = { inicio: viewInicio, desafio: viewDesafio, incentivo: viewIncentivo, treino: viewTreino, biblia: viewBiblia, diario: viewDiario, perfil: viewPerfil };
   let tab = 'inicio';
   let skipRoute = false;
   function route() {
@@ -1375,6 +1687,11 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       S.onboarded = true; save(); render(); return toast('Data salva');
     }
     if (id === 'onbSkip') { S.onboarded = true; S.firstStart = new Date().toISOString(); save(); return render(); }
+    if (t.dataset.train) return toggleTrain(t.dataset.train);
+    if (t.dataset.wdel) {
+      const did = t.dataset.wdel;
+      return confirmSheet('Apagar treino?', 'Este treino sai do histórico e das contagens.', 'Apagar', () => { S.workouts = S.workouts.filter(w => w.id !== did); save(); render(); });
+    }
     if (t.dataset.mood) { S.checkins[dayKey(new Date())] = t.dataset.mood; save(); return render(); }
     if (t.dataset.jmood) { draft.mood = draft.mood === t.dataset.jmood ? null : t.dataset.jmood; return keepText(render); }
     if (t.dataset.jtrig) {
@@ -1395,7 +1712,7 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
         S[list] = S[list].filter(x => x.id !== did); save(); render();
       });
     }
-    if (t.dataset.bnav) { bv = { ...bv, mode: t.dataset.bnav }; render(); return window.scrollTo(0, 0); }
+    if (t.dataset.bnav) { rsel = new Set(); bv = { ...bv, mode: t.dataset.bnav }; render(); return window.scrollTo(0, 0); }
     if (t.dataset.bk) { bv = { mode: 'chapters', b: +t.dataset.bk, c: 1 }; render(); return window.scrollTo(0, 0); }
     if (t.dataset.bch) return openChapter(bv.b, +t.dataset.bch);
     if (id === 'bibCont') { const l = B().last; return l ? openChapter(l[0], l[1]) : openChapter(42, 1); }
@@ -1451,7 +1768,19 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
       return render();
     }
     if (t.dataset.mgo) { const [b, c] = t.dataset.mgo.split(':').map(Number); return openChapter(b, c); }
-    if (t.dataset.mdel) { delete B().marks[t.dataset.mdel]; save(); return render(); }
+    if (id === 'selClear') { rsel = new Set(); return render(); }
+    if (id === 'selFav' && rsel.size) return favSheet(newFav(bv.b, bv.c, rsel), true);
+    if (id === 'selShare' && rsel.size) return shareVerses(bv.b, bv.c, rsel);
+    if (id === 'selCopy' && rsel.size) {
+      const txt = '“' + versesText(bv.b, bv.c, rsel) + '” ' + versesRef(bv.b, bv.c, rsel);
+      try { navigator.clipboard.writeText(txt).then(() => toast('Versículos copiados'), () => toast('Não consegui copiar')); } catch (e) { toast('Não consegui copiar'); }
+      return;
+    }
+    if (t.dataset.fedit) { const f = favs().find(x => x.id === t.dataset.fedit); if (f) favSheet(f, false); return; }
+    if (t.dataset.fshare) { const f = favs().find(x => x.id === t.dataset.fshare); if (f && BIBLE) shareVerses(f.b, f.c, f.vs); else if (f) { loadBible(); toast('Carregando a Bíblia, tente de novo em instantes'); } return; }
+    if (t.dataset.tf) { tFilter = t.dataset.tf; return render(); }
+    if (id === 'devoShare') return shareDevo(bv.devo ?? devoToday());
+    if (id === 'devoFav') { const [b, c, v1, v2] = DEVOS[bv.devo ?? devoToday()][1]; const vs = []; for (let v = v1; v <= v2; v++) vs.push(v); return favSheet(newFav(b, c, vs), true); }
     if (id === 'dailyBtn') {
       const k = dayKey(new Date());
       if (S.dailyDone[k]) delete S.dailyDone[k]; else { S.dailyDone[k] = true; toast('Desafio cumprido. Continue assim!'); }
@@ -1504,10 +1833,9 @@ nav.tabs a[aria-current="page"] { color: var(--gold); }
   document.addEventListener('click', e => {
     const v = e.target.closest('.reader .v');
     if (!v || !BIBLE) return;
-    const n = +v.dataset.bv, k = bv.b + ':' + bv.c + ':' + n, mk = B().marks;
-    if (mk[k]) { delete mk[k]; v.classList.remove('mk'); }
-    else { mk[k] = { at: new Date().toISOString(), t: BIBLE[bv.b][bv.c - 1][n - 1] }; v.classList.add('mk'); toast(BOOKS[bv.b] + ' ' + bv.c + ':' + n + ' marcado'); }
-    save();
+    const n = +v.dataset.bv;
+    if (rsel.has(n)) { rsel.delete(n); v.classList.remove('sel'); } else { rsel.add(n); v.classList.add('sel'); }
+    const h = document.getElementById('selbarHost'); if (h) h.innerHTML = selBar();
   });
   function keepText(fn) { const v = $('#jText') ? $('#jText').value : ''; fn(); if ($('#jText')) $('#jText').value = v; }
   document.addEventListener('keydown', e => {
